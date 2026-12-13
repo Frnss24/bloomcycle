@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#E26D85" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BloomCycle" />
+  <title>BloomCycle — Kalender Mens</title>
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="ptr-indicator" id="ptrIndicator" aria-hidden="true">
+      <span class="ptr-spinner"></span>
+      <span class="ptr-text" id="ptrText">Tarik untuk refresh</span>
+    </div>
+    <header class="top-header">
+      <div>
+        <p class="greeting" id="greetingText">Hai, Sayang</p>
+        <h1 class="app-title">BloomCycle</h1>
+      </div>
+      <button class="install-pill hidden" id="installBtn" type="button">Install App</button>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB 1: KALENDER -->
+      <section class="tab-view active" id="tab-calendar">
+        <div class="status-card">
+          <div class="status-top">
+            <span class="status-badge" id="statusBadge">Siklus Kamu</span>
+            <span class="status-date" id="todayLabel"></span>
+          </div>
+          <h2 class="status-headline" id="statusHeadline">Belum ada catatan haid</h2>
+          <p class="status-sub" id="statusSub">Tap tanggal di kalender atau tombol di bawah untuk mulai mencatat.</p>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Rata-rata Siklus</span>
+              <strong class="mini-stat-value" id="avgCycleVal">28 hari</strong>
+            </div>
+            <div class="mini-stat-divider"></div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Lama Haid</span>
+              <strong class="mini-stat-value" id="avgPeriodVal">5 hari</strong>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button class="primary-btn" id="quickLogBtn" type="button">
+              + Catat Hari Ini
+            </button>
+            <button class="secondary-btn" id="openRangeBtn" type="button">
+              Rentang Haid
+            </button>
+          </div>
+        </div>
+
+        <div class="calendar-card">
+          <div class="calendar-header">
+            <button class="icon-btn" id="prevMonthBtn" type="button" aria-label="Bulan sebelumnya">&#8249;</button>
+            <div class="calendar-month-wrap">
+              <h3 class="calendar-month" id="calendarMonthLabel"></h3>
+              <button class="today-chip" id="goTodayBtn" type="button">Hari Ini</button>
+            </div>
+            <button class="icon-btn" id="nextMonthBtn" type="button" aria-label="Bulan berikutnya">&#8250;</button>
+          </div>
+
+          <div class="weekdays-row">
+            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+
+          <div class="days-grid" id="calendarGrid"></div>
+
+          <div class="legend-row">
+            <span class="legend-item"><i class="dot dot-period"></i> Haid</span>
+            <span class="legend-item"><i class="dot dot-pred"></i> Prediksi</span>
+            <span class="legend-item"><i class="dot dot-fertile"></i> Masa Subur</span>
+          </div>
+        </div>
+
+        <div class="phase-card hidden" id="phaseCard">
+          <div class="phase-header">
+            <div>
+              <span class="phase-day-label" id="phaseDayLabel">Hari ke-1 Siklus</span>
+              <h3 class="phase-title" id="phaseTitle">Fase Menstruasi</h3>
+            </div>
+            <span class="chance-badge" id="chanceBadge">Peluang Hamil: Rendah</span>
+          </div>
+          <p class="phase-summary" id="phaseSummary"></p>
+          <p class="phase-tip" id="phaseTip"></p>
+        </div>
+      </section>
+
+      <!-- TAB 2: RIWAYAT -->
+      <section class="tab-view" id="tab-history">
+        <div class="section-header">
+          <h2>Riwayat Siklus</h2>
+          <p>Ringkasan periode haid yang sudah kamu catat.</p>
+        </div>
+        <div class="history-list" id="historyList"></div>
+
+        <div class="section-header guide-header">
+          <h2>Panduan Fase Siklus</h2>
+          <p>Gambaran umum siklus 28 hari (dihitung dari hari pertama haid).</p>
+        </div>
+        <div class="guide-list">
+          <div class="guide-card">
+            <div class="guide-top">
+              <strong>1. Fase Menstruasi (Hari 1–5)</strong>
+              <span class="chance-pill low">Hamil: Rendah</span>
+            </div>
+            <p>Terjadi peluruhan dinding rahim. Energi biasanya lebih rendah, wajar jika kram atau mudah lelah.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-top">
+              <strong>2. Fase Folikular (Hari 6–10)</strong>
+              <span class="chance-pill med">Hamil: Rendah–Sedang</span>
+            </div>
+            <p>Setelah haid selesai, hormon estrogen naik. Mood, fokus, dan stamina biasanya membaik.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-top">
+              <strong>3. Masa Subur &amp; Ovulasi (Hari 11–16)</strong>
+              <span class="chance-pill high">Hamil: Tinggi</span>
+            </div>
+            <p>Sel telur dilepaskan sekitar 14 hari sebelum haid berikutnya. Ini jendela paling subur dalam siklus.</p>
+          </div>
+          <div class="guide-card">
+            <div class="guide-top">
+              <strong>4. Fase Luteal / PMS (Hari 17–28)</strong>
+              <span class="chance-pill low">Hamil: Rendah</span>
+            </div>
+            <p>Setelah ovulasi lewat, progesteron meningkat. Menjelang haid bisa muncul PMS (sensitif, kembung, pegal).</p>
+          </div>
+          <p class="guide-note">*Catatan: Perhitungan fase &amp; peluang kehamilan ini bersifat estimasi kalender, bukan alat kontrasepsi medis.</p>
+        </div>
+      </section>
+
+      <!-- TAB 3: PENGATURAN -->
+      <section class="tab-view" id="tab-settings">
+        <div class="section-header">
+          <h2>Pengaturan</h2>
+          <p>Sesuaikan preferensi siklus dan sapaan aplikasi.</p>
+        </div>
+
+        <form class="settings-card" id="settingsForm">
+          <label class="field-group">
+            <span>Nama Panggilan</span>
+            <input type="text" id="settingName" maxlength="30" placeholder="Sayang" required />
+          </label>
+
+          <label class="field-group">
+            <span>Rata-rata Panjang Siklus (hari)</span>
+            <input type="number" id="settingCycleLen" min="18" max="45" value="28" required />
+            <small>Umumnya antara 21 – 35 hari (default 28).</small>
+          </label>
+
+          <label class="field-group">
+            <span>Rata-rata Lama Haid (hari)</span>
+            <input type="number" id="settingPeriodDays" min="2" max="10" value="5" required />
+            <small>Umumnya antara 3 – 7 hari (default 5).</small>
+          </label>
+
+          <button class="primary-btn" type="submit">Simpan Pengaturan</button>
+        </form>
+
+        <div class="settings-card">
+          <div>
+            <p class="field-label" style="margin-bottom: 4px;">Notifikasi Pengingat (Web Push)</p>
+            <small id="pushStatusText" style="color: var(--text-muted); display: block; line-height: 1.4;">
+              Terima pengingat H-2 haid, hari mulai haid, dan masa subur walaupun web sedang ditutup.
+            </small>
+          </div>
+          <div class="action-row">
+            <button class="primary-btn" id="togglePushBtn" type="button">Aktifkan Notifikasi</button>
+            <button class="secondary-btn hidden" id="testPushBtn" type="button">Tes Notif</button>
+          </div>
+          <small style="color: var(--text-muted); font-size: 0.74rem; line-height: 1.4;">
+            *Untuk iPhone (iOS 16.4+), install dulu ke Home Screen agar notifikasi bisa masuk.
+          </small>
+        </div>
+
+        <div class="info-card">
+          <h4>Tips Install PWA di HP</h4>
+          <p><strong>iPhone (Safari):</strong> Tap ikon Share lalu pilih <em>Add to Home Screen</em>.</p>
+          <p><strong>Android (Chrome):</strong> Tap menu titik tiga lalu pilih <em>Install App</em>.</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <button class="nav-item active" data-tab="calendar" type="button">
+        <span class="nav-icon">&#128197;</span>
+        <span>Kalender</span>
+      </button>
+      <button class="nav-item" data-tab="history" type="button">
+        <span class="nav-icon">&#128214;</span>
+        <span>Riwayat</span>
+      </button>
+      <button class="nav-item" data-tab="settings" type="button">
+        <span class="nav-icon">&#9881;&#65039;</span>
+        <span>Pengaturan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL / BOTTOM SHEET CATAT TANGGAL -->
+  <div class="modal-backdrop hidden" id="logModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalDateTitle">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div>
+          <p class="modal-subtitle">Catatan Harian</p>
+          <h3 id="modalDateTitle">13 Desember 2026</h3>
+        </div>
+        <button class="close-btn" id="closeModalBtn" type="button" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="logForm">
+        <input type="hidden" id="logDateInput" />
+
+        <label class="toggle-row">
+          <span>Sedang Haid di tanggal ini</span>
+          <input type="checkbox" id="isPeriodInput" class="toggle-switch" />
+        </label>
+
+        <div class="form-section" id="flowSection">
+          <p class="field-label">Volume / Aliran</p>
+          <div class="chip-group" id="flowChips">
+            <button type="button" class="chip" data-flow="ringan">Ringan</button>
+            <button type="button" class="chip active" data-flow="sedang">Sedang</button>
+            <button type="button" class="chip" data-flow="deras">Deras</button>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <p class="field-label">Mood & Gejala</p>
+          <div class="chip-group" id="symptomChips">
+            <button type="button" class="chip" data-symptom="kram">Kram</button>
+            <button type="button" class="chip" data-symptom="lelah">Lelah</button>
+            <button type="button" class="chip" data-symptom="mood swing">Mood Swing</button>
+            <button type="button" class="chip" data-symptom="sakit kepala">Sakit Kepala</button>
+            <button type="button" class="chip" data-symptom="nyaman">Nyaman</button>
+          </div>
+        </div>
+
+        <label class="field-group">
+          <span>Catatan Singkat</span>
+          <input type="text" id="noteInput" maxlength="120" placeholder="Misal: minum air hangat, butuh istirahat..." />
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="danger-ghost-btn hidden" id="deleteLogBtn">Hapus</button>
+          <button type="submit" class="primary-btn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL / BOTTOM SHEET RENTANG HAID -->
+  <div class="modal-backdrop hidden" id="rangeModal">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rangeModalTitle">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div>
+          <p class="modal-subtitle">Catat Sekaligus</p>
+          <h3 id="rangeModalTitle">Rentang Tanggal Haid</h3>
+        </div>
+        <button class="close-btn" id="closeRangeModalBtn" type="button" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="rangeForm">
+        <div class="date-range-grid">
+          <label class="field-group">
+            <span>Mulai Haid</span>
+            <input type="date" id="rangeStartInput" required />
+          </label>
+          <label class="field-group">
+            <span>Selesai Haid</span>
+            <input type="date" id="rangeEndInput" required />
+          </label>
+        </div>
+
+        <div class="form-section" style="margin-top: 14px;">
+          <p class="field-label">Volume / Aliran Umum</p>
+          <div class="chip-group" id="rangeFlowChips">
+            <button type="button" class="chip" data-flow="ringan">Ringan</button>
+            <button type="button" class="chip active" data-flow="sedang">Sedang</button>
+            <button type="button" class="chip" data-flow="deras">Deras</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="primary-btn">Simpan Rentang Haid</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
