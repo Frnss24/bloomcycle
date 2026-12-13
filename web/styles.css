@@ -704,7 +704,10 @@ body {
 }
 
 .nav-icon {
-  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
 }
 
 /* Modal Sheet */
